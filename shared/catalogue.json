@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "id": "build",
+      "title": "Build a structure",
+      "description": "Construct one new building or man-made thing in front of the player.",
+      "examples": [
+        "build me a small house here",
+        "make a big stone tower",
+        "I want a bridge"
+      ],
+      "done": "I built a {size} {structure}",
+      "counts": true,
+      "params": {
+        "structure": {
+          "kind": "choice",
+          "label": "Structure",
+          "options": [
+            {
+              "id": "house",
+              "label": "house",
+              "hint": "home, hut, cottage"
+            },
+            {
+              "id": "cabin",
+              "label": "cabin",
+              "hint": "log cabin"
+            },
+            {
+              "id": "tower",
+              "label": "tower",
+              "hint": "lookout, turret"
+            },
+            {
+              "id": "wall",
+              "label": "wall",
+              "hint": "castle wall, rampart"
+            },
+            {
+              "id": "bridge",
+              "label": "bridge"
+            },
+            {
+              "id": "fountain",
+              "label": "fountain"
+            },
+            {
+              "id": "well",
+              "label": "well"
+            },
+            {
+              "id": "pyramid",
+              "label": "pyramid"
+            },
+            {
+              "id": "campfire",
+              "label": "campfire",
+              "hint": "bonfire, fire pit"
+            },
+            {
+              "id": "path",
+              "label": "path",
+              "hint": "road, walkway"
+            },
+            {
+              "id": "garden",
+              "label": "garden",
+              "hint": "flower bed, flowers"
+            }
+          ]
+        },
+        "size": {
+          "kind": "choice",
+          "label": "Size",
+          "ordered": true,
+          "default": "medium",
+          "options": [
+            {
+              "id": "tiny",
+              "label": "tiny",
+              "hint": "very small, little, mini"
+            },
+            {
+              "id": "small",
+              "label": "small",
+              "hint": "little, cosy"
+            },
+            {
+              "id": "medium",
+              "label": "medium",
+              "hint": "normal; nothing was said about size"
+            },
+            {
+              "id": "large",
+              "label": "large",
+              "hint": "big"
+            },
+            {
+              "id": "huge",
+              "label": "huge",
+              "hint": "giant, enormous, massive, very big"
+            }
+          ]
+        },
+        "material": {
+          "kind": "choice",
+          "label": "Material",
+          "default": "auto",
+          "options": [
+            {
+              "id": "auto",
+              "label": "auto",
+              "hint": "Nothing was said about material"
+            },
+            {
+              "id": "wood",
+              "label": "wood",
+              "hint": "wooden, planks, oak"
+            },
+            {
+              "id": "stone",
+              "label": "stone",
+              "hint": "cobblestone, rock"
+            },
+            {
+              "id": "brick",
+              "label": "brick",
+              "hint": "bricks"
+            },
+            {
+              "id": "sandstone",
+              "label": "sandstone",
+              "hint": "sand, sandy, desert"
+            },
+            {
+              "id": "glass",
+              "label": "glass",
+              "hint": "see-through"
+            },
+            {
+              "id": "snow",
+              "label": "snow",
+              "hint": "ice, icy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo",
+      "title": "Undo",
+      "description": "Take back the last thing the helper built or flattened.",
+      "examples": [
+        "undo",
+        "take that back",
+        "remove what you just built",
+        "I liked it better before"
+      ],
+      "done": "I took it back",
+      "counts": false,
+      "params": {}
+    },
+    {
+      "id": "set_time",
+      "title": "Set the time of day",
+      "description": "Change the time of day in the world.",
+      "examples": [
+        "make it day",
+        "turn it to night"
+      ],
+      "done": "It is {time} now",
+      "counts": true,
+      "params": {
+        "time": {
+          "kind": "choice",
+          "label": "Time",
+          "options": [
+            {
+              "id": "day",
+              "label": "day",
+              "hint": "morning, daytime, sunrise"
+            },
+            {
+              "id": "noon",
+              "label": "noon",
+              "hint": "midday"
+            },
+            {
+              "id": "sunset",
+              "label": "sunset",
+              "hint": "evening, dusk"
+            },
+            {
+              "id": "night",
+              "label": "night",
+              "hint": "dark, midnight"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "set_weather",
+      "title": "Set the weather",
+      "description": "Change the weather in the world.",
+      "examples": [
+        "make it rain",
+        "stop the rain"
+      ],
+      "done": "The weather is {weather} now",
+      "counts": true,
+      "params": {
+        "weather": {
+          "kind": "choice",
+          "label": "Weather",
+          "options": [
+            {
+              "id": "clear",
+              "label": "clear",
+              "hint": "sunny, dry, stop the rain, no more rain, stop the storm"
+            },
+            {
+              "id": "rain",
+              "label": "rain",
+              "hint": "raining, rainy, shower, snow, snowing"
+            },
+            {
+              "id": "thunder",
+              "label": "thunder",
+              "hint": "storm, stormy, thunderstorm, lightning"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "give_block",
+      "title": "Give blocks",
+      "description": "Hand the player some blocks from a short list.",
+      "examples": [
+        "give me some glass",
+        "can I have 64 torches"
+      ],
+      "done": "Here are {amount} {block}",
+      "counts": true,
+      "params": {
+        "block": {
+          "kind": "choice",
+          "label": "Block",
+          "options": [
+            {
+              "id": "oak_planks",
+              "label": "oak planks",
+              "hint": "planks, wood"
+            },
+            {
+              "id": "oak_log",
+              "label": "oak log",
+              "hint": "log, logs"
+            },
+            {
+              "id": "cobblestone",
+              "label": "cobblestone"
+            },
+            {
+              "id": "stone",
+              "label": "stone"
+            },
+            {
+              "id": "bricks",
+              "label": "bricks"
+            },
+            {
+              "id": "glass",
+              "label": "glass"
+            },
+            {
+              "id": "sandstone",
+              "label": "sandstone"
+            },
+            {
+              "id": "dirt",
+              "label": "dirt"
+            },
+            {
+              "id": "sand",
+              "label": "sand"
+            },
+            {
+              "id": "white_wool",
+              "label": "white wool",
+              "hint": "wool"
+            },
+            {
+              "id": "torch",
+              "label": "torch",
+              "hint": "torches"
+            },
+            {
+              "id": "ladder",
+              "label": "ladder"
+            },
+            {
+              "id": "oak_door",
+              "label": "oak door",
+              "hint": "door"
+            },
+            {
+              "id": "oak_stairs",
+              "label": "oak stairs",
+              "hint": "stairs"
+            },
+            {
+              "id": "oak_slab",
+              "label": "oak slab",
+              "hint": "slab"
+            },
+            {
+              "id": "oak_fence",
+              "label": "oak fence",
+              "hint": "fence"
+            },
+            {
+              "id": "snow_block",
+              "label": "snow block",
+              "hint": "snow"
+            },
+            {
+              "id": "lantern",
+              "label": "lantern"
+            },
+            {
+              "id": "bookshelf",
+              "label": "bookshelf"
+            },
+            {
+              "id": "glowstone",
+              "label": "glowstone"
+            }
+          ]
+        },
+        "amount": {
+          "kind": "choice",
+          "label": "How many",
+          "ordered": true,
+          "default": "16",
+          "options": [
+            {
+              "id": "1",
+              "label": "1",
+              "hint": "one, a, a single"
+            },
+            {
+              "id": "16",
+              "label": "16",
+              "hint": "some, a few; nothing was said"
+            },
+            {
+              "id": "64",
+              "label": "64",
+              "hint": "a stack, lots, many"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "flatten",
+      "title": "Flatten the ground",
+      "description": "Level the natural ground around the player.",
+      "examples": [
+        "flatten the ground here",
+        "make this area flat"
+      ],
+      "done": "I flattened a {size} area",
+      "counts": true,
+      "params": {
+        "size": {
+          "kind": "choice",
+          "label": "Size",
+          "ordered": true,
+          "default": "medium",
+          "options": [
+            {
+              "id": "small",
+              "label": "small",
+              "hint": "little"
+            },
+            {
+              "id": "medium",
+              "label": "medium",
+              "hint": "nothing was said about size"
+            },
+            {
+              "id": "large",
+              "label": "large",
+              "hint": "big, huge"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "light_up",
+      "title": "Light up the area",
+      "description": "Put torches on dark ground near the player.",
+      "examples": [
+        "light up this area",
+        "it is too dark here",
+        "put torches around"
+      ],
+      "done": "I lit up a {size} area",
+      "counts": true,
+      "params": {
+        "size": {
+          "kind": "choice",
+          "label": "Size",
+          "ordered": true,
+          "default": "medium",
+          "options": [
+            {
+              "id": "small",
+              "label": "small",
+              "hint": "little"
+            },
+            {
+              "id": "medium",
+              "label": "medium",
+              "hint": "nothing was said about size"
+            },
+            {
+              "id": "large",
+              "label": "large",
+              "hint": "big, huge"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

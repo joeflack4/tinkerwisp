@@ -1,0 +1,12 @@
+.tools/
+.gradle/
+build/
+run/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+out/
