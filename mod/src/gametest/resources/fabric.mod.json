@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "tinkerwisp-gametest",
+  "version": "1.0.0",
+  "name": "Tinkerwisp game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.tinkerwisp.gametest.TinkerwispGameTests"]
+  },
+  "depends": { "tinkerwisp": "*" }
+}

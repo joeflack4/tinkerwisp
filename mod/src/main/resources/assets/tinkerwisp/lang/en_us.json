@@ -1,0 +1,20 @@
+{
+  "tinkerwisp.result.done.build": "Ta-da! I built a %s %s.",
+  "tinkerwisp.result.done.undo": "All put back the way it was!",
+  "tinkerwisp.result.done.undo_some": "I took it back, but left %s blocks you changed.",
+  "tinkerwisp.result.done.set_time": "It is %s now.",
+  "tinkerwisp.result.done.set_weather": "The weather is %s now.",
+  "tinkerwisp.result.done.give_block": "Here are %s %s.",
+  "tinkerwisp.result.done.flatten": "I flattened a %s area.",
+  "tinkerwisp.result.done.light_up": "I lit up a %s area.",
+  "tinkerwisp.result.in_the_way": "Something is in the way. Let's try an open spot!",
+  "tinkerwisp.result.not_allowed": "Sorry, I'm not allowed to do that here. Ask a grown-up who runs this world.",
+  "tinkerwisp.result.too_fast": "One thing at a time! Give me a moment.",
+  "tinkerwisp.result.nothing_to_undo": "There is nothing for me to take back.",
+  "tinkerwisp.result.bad_call": "I don't know how to do that yet.",
+  "tinkerwisp.result.too_far": "That is too far away. Come a bit closer and ask again.",
+  "tinkerwisp.result.too_big": "That is too big for me. Try a smaller one!",
+  "tinkerwisp.result.nothing_to_do": "It already looks like that!",
+  "tinkerwisp.result.turned_off": "That is turned off in this world.",
+  "tinkerwisp.result.error": "Oops, my magic fizzled. Try again!"
+}

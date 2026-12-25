@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "tinkerwisp",
+  "version": "${version}",
+  "name": "Tinkerwisp",
+  "description": "Wisp, a small helper that builds for you and can take it back. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+  "license": "GPL-3.0-or-later",
+  "contact": {
+    "sources": "https://github.com/joeflack4/tinkerwisp",
+    "issues": "https://github.com/joeflack4/tinkerwisp/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.tinkerwisp.Tinkerwisp"],
+    "client": ["dev.tinkerwisp.client.TinkerwispClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
