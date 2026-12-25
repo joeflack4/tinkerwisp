@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "tinkerwisp-e2e",
+  "version": "1.0.0",
+  "name": "Tinkerwisp end-to-end test",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.tinkerwisp.e2e.TinkerwispE2eTest"]
+  },
+  "depends": { "tinkerwisp": "*" }
+}

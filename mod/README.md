@@ -18,11 +18,13 @@ $env:GRADLE_USER_HOME = "D:\_Storage\projects\tinkerwisp\.tools\gradle-home"
 .\gradlew.bat test         # unit tests only
 .\gradlew.bat runGametest  # game tests on a headless test server: no window, no sound
 .\gradlew.bat relayIntegrationTest  # needs the local relay below; uses the real model (under a cent)
+.\gradlew.bat runE2e       # the whole slice, headless, against the local relay below (under a cent)
 python tools\make_wisp_texture.py   # redraws Wisp's texture
 ```
 
-For `relayIntegrationTest`, start the relay first (see `..\relay\README.md`): in `..\relay`, run
-`npm run build`, then `npm start` with `RELAY_DEV_ACCOUNTS=1` and `PORT=8787`.
+For `relayIntegrationTest` and `runE2e`, start the relay first (see `..\relay\README.md`): in `..\relay`, run
+`npm run build`, then `npm start` with `RELAY_DEV_ACCOUNTS=1` and `PORT=8787`. Another
+address for `runE2e`: add `"-Dtinkerwisp.e2eRelay=http://127.0.0.1:PORT"`.
 
 The game test report is `build\gametest-report.xml`. The game tests need no EULA agreement: the test
 server writes `eula=false` into `build\gametest\` and runs anyway. Do not use `runClient` on a machine
@@ -44,6 +46,7 @@ that is in use. `runServer` would need the EULA accepted.
 | `.../client/render` | Wisp's model and renderer |
 | `src/test` | JUnit |
 | `src/gametest` | Fabric game tests (their own small mod, not in the jar) |
+| `src/e2e` | One game test through a real relay, run only by `runE2e` |
 
 The builders package is `builder`, not `build`, because the repository ignores folders named `build`.
 

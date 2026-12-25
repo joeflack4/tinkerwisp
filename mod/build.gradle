@@ -11,12 +11,18 @@ sourceSets {
         compileClasspath += main.compileClasspath + main.output
         runtimeClasspath += main.runtimeClasspath + main.output
     }
+    // The end-to-end test, apart so that the game tests never need a relay.
+    e2e {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
 }
 
 loom {
     mods {
         tinkerwisp { sourceSet sourceSets.main }
         'tinkerwisp-gametest' { sourceSet sourceSets.gametest }
+        'tinkerwisp-e2e' { sourceSet sourceSets.e2e }
     }
     runs {
         // Headless game tests: a test server, no window, no sound, no EULA file.
@@ -30,6 +36,17 @@ loom {
             // Lets a game test see which classes a server really loads.
             vmArg '-Xlog:class+load=info:file=classload.log'
             runDir 'build/gametest'
+        }
+        // runE2e: needs a relay with RELAY_DEV_ACCOUNTS=1; uses the real model.
+        e2e {
+            server()
+            name = 'End to end'
+            source sourceSets.e2e
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('e2e-report.xml').get().asFile}"
+            vmArg '-Djava.awt.headless=true'
+            vmArg "-Dtinkerwisp.e2eRelay=${System.getProperty('tinkerwisp.e2eRelay', 'http://127.0.0.1:8787')}"
+            runDir 'build/e2e'
         }
     }
 }
@@ -82,6 +99,9 @@ tasks.register('relayIntegrationTest', Test) {
     testLogging.showStandardStreams = true
     outputs.upToDateWhen { false }
 }
+
+// Keeps the end-to-end test compiling without running it.
+tasks.named('check') { dependsOn 'compileE2eJava' }
 
 jar {
     from('../LICENSE') { rename { "${it}_tinkerwisp" } }
