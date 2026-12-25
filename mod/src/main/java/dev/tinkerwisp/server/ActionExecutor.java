@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,6 +54,15 @@ public final class ActionExecutor {
 
     public void config(ServerConfig value) {
         config = value;
+    }
+
+    /** Just above what is being placed for this player, for Wisp to hover at. */
+    public Optional<Vec3> site(UUID player, ServerLevel level) {
+        return placements.stream().filter(p -> p.owner.equals(player) && p.level == level).findFirst().map(p -> {
+            BoundingBox box = BoundingBox.encapsulatingPositions(p.positions).orElseThrow();
+            BlockPos centre = box.getCenter();
+            return new Vec3(centre.getX() + 0.5, box.maxY() + 1.5, centre.getZ() + 0.5);
+        });
     }
 
     public boolean busy(UUID player) {

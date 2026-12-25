@@ -27,6 +27,8 @@ loom {
             vmArg '-Dfabric-api.gametest'
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('gametest-report.xml').get().asFile}"
             vmArg '-Djava.awt.headless=true'
+            // Lets a game test see which classes a server really loads.
+            vmArg '-Xlog:class+load=info:file=classload.log'
             runDir 'build/gametest'
         }
     }
@@ -61,11 +63,24 @@ java {
 }
 
 test {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags 'relayIntegration' }
+    systemProperty 'tinkerwisp.sources', file('src/main/java').absolutePath
     systemProperty 'java.awt.headless', 'true'
     // The loader writes logs and config here, not into the project folder.
     workingDir = layout.buildDirectory.dir('junit').get().asFile
     doFirst { workingDir.mkdirs() }
+}
+
+// Needs a relay with RELAY_DEV_ACCOUNTS=1 on port 8787; each run costs a fraction of a cent.
+tasks.register('relayIntegrationTest', Test) {
+    useJUnitPlatform { includeTags 'relayIntegration' }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'java.awt.headless', 'true'
+    workingDir = layout.buildDirectory.dir('junit').get().asFile
+    doFirst { workingDir.mkdirs() }
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
 }
 
 jar {

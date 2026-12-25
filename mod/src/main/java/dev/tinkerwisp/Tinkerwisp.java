@@ -1,7 +1,9 @@
 package dev.tinkerwisp;
 
 import dev.tinkerwisp.common.catalogue.Catalogue;
+import dev.tinkerwisp.common.entity.ModEntities;
 import dev.tinkerwisp.common.net.ActPayload;
+import dev.tinkerwisp.common.net.HelloPayload;
 import dev.tinkerwisp.common.net.ResultPayload;
 import dev.tinkerwisp.server.ServerHooks;
 import net.fabricmc.api.ModInitializer;
@@ -16,7 +18,9 @@ public final class Tinkerwisp implements ModInitializer {
     @Override
     public void onInitialize() {
         Catalogue.get(); // fail at start-up, not at the first request
+        ModEntities.register();
         PayloadTypeRegistry.playC2S().register(ActPayload.TYPE, ActPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(HelloPayload.TYPE, HelloPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ResultPayload.TYPE, ResultPayload.CODEC);
         ServerHooks.register();
     }

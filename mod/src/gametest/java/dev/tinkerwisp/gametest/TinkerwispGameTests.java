@@ -3,12 +3,18 @@ package dev.tinkerwisp.gametest;
 import dev.tinkerwisp.common.catalogue.Call;
 import dev.tinkerwisp.common.catalogue.CallValidator;
 import dev.tinkerwisp.common.catalogue.Catalogue;
+import dev.tinkerwisp.common.entity.ModEntities;
+import dev.tinkerwisp.common.entity.WispEntity;
+import dev.tinkerwisp.common.net.ActPayload;
+import dev.tinkerwisp.common.net.HelloPayload;
 import dev.tinkerwisp.server.ActionExecutor;
 import dev.tinkerwisp.server.Result;
 import dev.tinkerwisp.server.ServerConfig;
 import dev.tinkerwisp.server.ServerHooks;
 import dev.tinkerwisp.server.UndoData;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -16,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,6 +30,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.phys.AABB;
 
 import java.io.File;
 import java.util.HashMap;
@@ -188,6 +196,71 @@ public final class TinkerwispGameTests implements FabricGameTest {
         f.expect(f.run("build structure=house size=small"), "in_the_way");
         helper.assertTrue(UndoData.of(helper.getLevel().getServer()).depth(f.player.getUUID()) == 0, "nothing to undo");
         f.done();
+    }
+
+    private static List<? extends WispEntity> wisps(Field f) {
+        return f.level.getEntities(ModEntities.WISP, new AABB(f.centre).inflate(RADIUS + 10), Entity::isAlive);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+    public void wispComesHelpsAndGoes(GameTestHelper helper) {
+        Field f = new Field(helper, 12);
+        var server = f.level.getServer();
+        ServerHooks.executor(server).config().allowEveryone = true;
+        helper.assertTrue(wisps(f).isEmpty(), "no Wisp before anyone talks to it");
+        var answer = ServerHooks.onAct(f.player, new ActPayload("turn-1",
+                List.of(new Call("build", Map.of("structure", "tower", "size", "huge")))));
+        helper.assertTrue(answer.turnId().equals("turn-1") && answer.results().getFirst().ok(), "built");
+        ServerHooks.onHello(f.player, new HelloPayload(HelloPayload.HELLO));
+        ServerHooks.onHello(f.player, new HelloPayload(HelloPayload.HELLO));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(wisps(f).size() == 1, "one Wisp: " + wisps(f).size());
+            WispEntity wisp = wisps(f).getFirst();
+            helper.assertTrue(wisp.getName().getString().equals("Wisp") && wisp.isCustomNameVisible(), "name");
+            helper.assertFalse(wisp.hurt(f.level.damageSources().genericKill(), 100), "cannot be hurt");
+            helper.assertTrue(wisp.getType().canSerialize() == false, "never saved");
+        });
+        double[] highest = {0};
+        for (int tick = 3; tick < 25; tick++) {
+            helper.runAfterDelay(tick, () -> wisps(f).forEach(w -> highest[0] = Math.max(highest[0], w.getY())));
+        }
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(highest[0] > GROUND + 4, "flew up to the build: " + highest[0]);
+            WispEntity wisp = wisps(f).getFirst();
+            helper.assertTrue(wisp.distanceTo(f.player) < 4, "back beside its player: " + wisp.distanceTo(f.player));
+            f.player.teleportTo(f.level, f.centre.getX() - 20.5, GROUND + 1, f.centre.getZ() - 20.5, 0, 0);
+            ServerHooks.onHello(f.player, new HelloPayload(HelloPayload.COME));
+            helper.assertTrue(wisp.distanceTo(f.player) < 3, "came at once");
+            ServerHooks.onHello(f.player, new HelloPayload(HelloPayload.DISMISS));
+        });
+        helper.runAfterDelay(102, () -> {
+            helper.assertTrue(wisps(f).isEmpty(), "dismissed");
+            ServerHooks.onHello(f.player, new HelloPayload(HelloPayload.HELLO));
+        });
+        helper.runAfterDelay(104, () -> {
+            helper.assertTrue(wisps(f).size() == 1, "called back");
+            // Leaving the world takes Wisp along.
+            server.getPlayerList().remove(f.player);
+        });
+        helper.runAfterDelay(107, () -> {
+            helper.assertTrue(wisps(f).isEmpty(), "gone with its player");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void theServerLoadsNoClientClass(GameTestHelper helper) {
+        helper.assertTrue(FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER, "a server");
+        String loaded;
+        try {
+            loaded = java.nio.file.Files.readString(java.nio.file.Path.of("classload.log"));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        helper.assertTrue(loaded.contains("dev.tinkerwisp.common.entity.WispEntity"), "the log is being read");
+        helper.assertFalse(loaded.contains("dev.tinkerwisp.client."), "no class of the mod's client side");
+        helper.assertFalse(loaded.contains("net.minecraft.client."), "no class of the game's client side");
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
@@ -380,12 +453,12 @@ public final class TinkerwispGameTests implements FabricGameTest {
         var server = helper.getLevel().getServer();
         ServerHooks.executor(server).config().allowEveryone = true;
         var source = f.player.createCommandSourceStack().withPermission(2).withSuppressedOutput();
-        server.getCommands().performPrefixedCommand(source, "wisp do build structure=campfire");
-        server.getCommands().performPrefixedCommand(source, "wisp do build structure=house");
+        server.getCommands().performPrefixedCommand(source, "wispdo build structure=campfire");
+        server.getCommands().performPrefixedCommand(source, "wispdo build structure=house");
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(f.count(Blocks.CAMPFIRE) == 1, "campfire");
             helper.assertTrue(f.count(Blocks.OAK_DOOR) == 0, "the second waited its turn");
-            server.getCommands().performPrefixedCommand(source, "wisp do undo");
+            server.getCommands().performPrefixedCommand(source, "wispdo undo");
             helper.assertTrue(f.count(Blocks.CAMPFIRE) == 0, "undone");
             f.done();
         });
