@@ -1,0 +1,73 @@
+# Tests the relay and deploys it to Google Cloud Run. No Google key is stored: GitHub's short-lived token is exchanged for one.
+name: Deploy relay
+on:
+  push:
+    branches: [main]
+    paths: [relay/**, .github/workflows/deploy-relay.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-relay
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: relay
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: relay/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+  deploy:
+    needs: verify
+    # RELAY_READY is set once scripts/setup-relay-gcp.sh has been run.
+    if: github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != '' && vars.RELAY_READY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SERVICE: tinkerwisp-relay
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      PROJECT_NUMBER: ${{ vars.GCP_PROJECT_NUMBER }}
+      REGION: ${{ vars.GCP_REGION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          ENV_FILE="$RUNNER_TEMP/env.json"
+          # The limits are in dollars and stop the relay long before the credit does. Change them only here.
+          jq -n '{NODE_ENV: "production", STORE: "firestore", FIRESTORE_DATABASE: "tinkerwisp",
+            FREE_ACTIONS: "20", USD_PER_DAY: "0.50", USD_TOTAL: "10"}' > "$ENV_FILE"
+          SECRETS="HF_TOKEN=tinkerwisp-relay-hf-token:latest,RELAY_SIGNING_KEY=tinkerwisp-relay-signing-key:latest,RELAY_HASH_KEY=tinkerwisp-relay-hash-key:latest"
+          # One instance: the limits per address and the open challenges are kept in memory.
+          gcloud run deploy "$SERVICE" --source relay \
+            --project "$PROJECT_ID" --region "$REGION" \
+            --build-service-account "projects/$PROJECT_ID/serviceAccounts/${{ vars.GCP_BUILDER_SA }}" \
+            --service-account "tinkerwisp-relay@$PROJECT_ID.iam.gserviceaccount.com" --no-invoker-iam-check \
+            --min-instances 0 --max-instances 1 --concurrency 40 --timeout 30 \
+            --cpu 1 --memory 512Mi --env-vars-file "$ENV_FILE" --set-secrets "$SECRETS" --quiet
+          URL="https://$SERVICE-$PROJECT_NUMBER.$REGION.run.app"
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$URL/api/health"
+          echo "The relay runs at $URL" >> "$GITHUB_STEP_SUMMARY"
