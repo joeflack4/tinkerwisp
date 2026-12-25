@@ -2,7 +2,7 @@
 
 A Fabric mod that adds Wisp, a small floating helper you talk to in chat. Wisp builds whole things (a house, a tower, a bridge) and does a few other jobs, and can take its last build back. It works right after install, with no key and no setup.
 
-Status: first version in progress. See the [board](https://github.com/joeflack4/tinkerwisp/issues) for what is left.
+Status: first version in progress. See the [board](https://jf4.dev/tinkerwisp-board) for what is left.
 
 ## Why build it
 

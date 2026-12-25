@@ -1,0 +1,28 @@
+{
+  "name": "tinkerwisp-relay",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "dist/src/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "start": "node dist/src/main.js",
+    "sync-catalogue": "node -e \"require('node:fs').copyFileSync('../shared/catalogue.json','catalogue.json')\"",
+    "premeasure": "tsc -p tsconfig.json",
+    "measure": "node dist/scripts/measure.js"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,6 @@
+This folder is a copy of packages/effects/src from github.com/joeflack4/speech-craft
+Commit: 17ecb64004bab4353c6d3c26d23edd4beedeb134
+License: GPL-3.0-or-later (same owner)
+
+The files are unchanged. The relay never builds the Jev decider, never calls backendsFromEnv(),
+and only lets requests out to sessionserver.mojang.com and router.huggingface.co.
