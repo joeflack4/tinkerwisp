@@ -27,3 +27,7 @@ Nothing leaves your computer until you say yes in the game. After that, what you
 ## Licence
 
 GPL-3.0-or-later. Contact: open an issue in this repository.
+
+## Issues
+
+[Issues](https://github.com/joeflack4/tinkerwisp/issues). For Joe: the [board](https://jf4.dev/tinkerwisp-board), and the [private board](https://jf4.dev/tinkerwisp-private-board) with its [private repo](https://github.com/joeflack4/tinkerwisp-private) for security, accounts and hosting.
